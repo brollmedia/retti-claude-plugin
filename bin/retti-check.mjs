@@ -9,8 +9,12 @@
 //        music passed 40/40 (worst -3.6 dB), its Demucs split 37/40 (the 3 failures are real: the split ate the bed by
 //        7-8 dB there), a 17 dB dropout failed 40/40 (closest -7.2 dB) and silence 40/40. The old check (3 dB at 0.5 s
 //        edges) passed 2 of 10 windows of the true music. Give the bed you mixed into the new version, on its clock.
-//   node retti-check.mjs line --voice <voice track, or the final mix> --from <s> --to <s> [--around 15] [--tolerance 1]
-//        A replaced or new line's loudness is within 1 LU of the 15 s of voice around it (before and after, together).
+//   node retti-check.mjs line --voice <voice track, or the final mix> --from <s> --to <s> [--around 12] [--tolerance 3|4]
+//        A replaced or new line sits with the voice around it: its gated loudness is within the range of the 12 s
+//        either side, give or take 3 LU (4 LU for a line under 4 s). Calibrated 3 Dec 2026 (tools/calibrate-line.mjs):
+//        the untouched voice passed 80 of 80 lines (3 s and 5.2 s, 40 positions each), a matched home take
+//        passed (and so did it pushed 3 LU either way), the raw take (-17 LU) and the matched take pushed 6 LU either
+//        way failed.
 //
 // Prints one JSON object: { ok, check, pass, detail, numbers }. Pass { pass, detail } on as that check in task_progress's
 // checks (bed / line_loudness). Needs ffmpeg on the PATH (or FFMPEG=<path>).
@@ -23,20 +27,13 @@ const out = (o) => process.stdout.write(`${JSON.stringify(o, null, 2)}\n`);
 function fail(code, error) { out({ ok: false, code, error }); process.exit(1); }
 const FF = process.env.FFMPEG || 'ffmpeg';
 
-function report(file, from, dur, filter) {
-  const r = spawnSync(FF, ['-hide_banner', '-nostats', '-ss', String(Math.max(0, from)), '-t', String(Math.max(0.05, dur)), '-i', file, '-vn', '-af', filter, '-f', 'null', '-'], { encoding: 'utf8' });
-  if (r.error) fail('NO_FFMPEG', `ffmpeg could not run (${r.error.code || r.error.message}). Install ffmpeg or set FFMPEG.`);
-  if (r.status !== 0 && !/mean_volume|Integrated loudness/.test(r.stderr || '')) fail('FFMPEG_FAILED', String(r.stderr || '').split('\n').slice(-3).join(' ').slice(0, 300));
-  return String(r.stderr || '');
-}
-/** Integrated loudness (LUFS) of [from, from+dur); null when too short or silent to gate. */
-function lufs(file, from, dur) {
-  if (dur < 0.4) return null;
-  const s = report(file, from, dur, 'ebur128=framelog=quiet');
-  const all = [...s.matchAll(/I:\s*(-?\d+(?:\.\d+)?)\s*LUFS/g)];
-  if (!all.length) return null;
-  const v = Number(all[all.length - 1][1]);
-  return v <= -70 ? null : v;
+/** Gated loudness (BS.1770's -70 LUFS absolute and -10 LU relative gates) of the momentary frames in (lo, hi]. */
+function gated(fr, lo, hi) {
+  let v = fr.filter(([t]) => t > lo + 0.4 && t <= hi).map(([, m]) => m).filter((m) => m > -70);
+  if (!v.length) return null;
+  const e = (a) => 10 * Math.log10(a.reduce((x, m) => x + 10 ** (m / 10), 0) / a.length);
+  const rel = e(v) - 10; v = v.filter((m) => m > rel);
+  return v.length ? e(v) : null;
 }
 /** ebur128 momentary loudness frames [t (on the file's clock), M] for [from, from+dur). */
 function momentary(file, from, dur) {
@@ -82,20 +79,28 @@ if (cmd === 'bed') {
     out({ ok: true, check: 'bed', pass, detail: pass ? `the bed holds: ${round(drop)} dB against the quieter side, no gap` : `${problems.join('; ')}; it must stay within ${dropTol} dB with no gap`, numbers: { before_lufs: round(before), under_lufs: round(under), after_lufs: round(after), change_db: round(drop), rise_db: round(rise), longest_gap_s: round(longest), window_s: W, drop_db: dropTol, rise_db_limit: riseTol } });
   }
 } else if (cmd === 'line') {
+  // Redesigned 3 Dec 2026, as the bed check was: ±1 LU against the average of the 15 s around failed 3 of 6 windows of
+  // the UNTOUCHED voice (real speech swings ±5 LU over a 3 s line). Now the whole line's gated loudness must sit within
+  // the range of the --around seconds (12) either side, give or take --tolerance: 3 LU for a line of 4 s or more, 4 LU
+  // for a shorter one (short stretches of real speech vary more). Calibration: tools/calibrate-line.mjs.
   const file = flag('voice'); if (!file) fail('USAGE', '--voice <file> is required');
-  const from = num('from'), to = num('to'), around = num('around', 15), tol = num('tolerance', 1);
+  const from = num('from'), to = num('to'), around = num('around', 12);
   if (!(to > from)) fail('BAD_RANGE', '--from must come before --to');
-  const line = lufs(file, from, to - from);
-  const a = lufs(file, Math.max(0, from - around), Math.min(around, from));
-  const b = lufs(file, to, around);
-  const parts = [[a, Math.min(around, from)], [b, around]].filter(([v]) => v != null);
+  const tol = flag('tolerance') != null ? num('tolerance') : (to - from >= 4 ? 3 : 4);
+  const fr = momentary(file, Math.max(0, from - around - 1), to - from + 2 * around + 1);
+  const line = gated(fr, from, to);
+  const before = from >= 1 ? gated(fr, Math.max(0, from - around), from) : null;
+  const after = gated(fr, to, to + around);
   if (line == null) fail('NO_MEASURE', 'the line is too short or too quiet to measure (at least 0.4 s of speech)');
-  if (!parts.length) fail('NO_MEASURE', 'no voice to compare in the 15 s around the line');
-  const total = parts.reduce((s, [, d]) => s + d, 0);
-  const ref = 10 * Math.log10(parts.reduce((s, [v, d]) => s + d * 10 ** (v / 10), 0) / total);
-  const diff = line - ref;
-  const pass = Math.abs(diff) <= tol;
-  out({ ok: true, check: 'line_loudness', pass, detail: pass ? `the line is ${round(diff)} LU against the voice around it` : `the line is ${round(diff)} LU against the voice around it; it must be within ${tol} LU`, numbers: { line_lufs: round(line), around_lufs: round(ref), diff_lu: round(diff), tolerance_lu: tol } });
+  const sides = [before, after].filter((x) => x != null);
+  if (!sides.length) fail('NO_MEASURE', `no voice to compare in the ${around} s either side of the line`);
+  const lo = Math.min(...sides), hi = Math.max(...sides);
+  const under = line - lo, over = line - hi;
+  const pass = under >= -tol && over <= tol;
+  const detail = pass ? `the line sits with the voice around it (${round(under)} LU over the quieter side, ${round(over)} LU against the louder)`
+    : under < -tol ? `the line is ${round(-under)} LU quieter than the quieter side of the voice around it; it may be at most ${tol} LU quieter`
+      : `the line is ${round(over)} LU louder than the louder side of the voice around it; it may be at most ${tol} LU louder`;
+  out({ ok: true, check: 'line_loudness', pass, detail, numbers: { line_lufs: round(line), before_lufs: round(before), after_lufs: round(after), vs_quieter_lu: round(under), vs_louder_lu: round(over), tolerance_lu: tol, around_s: around } });
 } else {
-  fail('USAGE', 'Commands: bed --bed <file> --from <s> --to <s> [--window 8] [--drop 6] [--rise 6] [--gap 1] | line --voice <file> --from <s> --to <s> [--around 15] [--tolerance 1]');
+  fail('USAGE', 'Commands: bed --bed <file> --from <s> --to <s> [--window 8] [--drop 6] [--rise 6] [--gap 1] | line --voice <file> --from <s> --to <s> [--around 12] [--tolerance 3|4]');
 }
