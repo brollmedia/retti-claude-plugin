@@ -1,6 +1,6 @@
 {
   "name": "retti",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Finish your Retti Edit Review notes with your own Claude: it takes the notes you send, edits the video on your computer to the same bar post-prod uses, checks every change, and sends the new version back to the review.",
   "author": {
     "name": "Retti",

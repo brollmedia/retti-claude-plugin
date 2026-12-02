@@ -5,8 +5,10 @@
 //   node retti-check.mjs bed  --bed <music track of the NEW version> --from <s> --to <s> [--window 8] [--drop 6] [--rise 6] [--gap 1]
 //        The music under the changed stretch holds: its median momentary loudness is no more than 6 dB under the quieter
 //        of the 8 s either side, no more than 6 dB over the louder, and never silent for 1 s inside the change.
-//        Calibrated 3 Dec 2026 on a 10-minute test (true music, its Demucs split, and the same with a 17 dB dropout):
-//        tools/calibrate-bed.mjs. Give the bed you mixed into the new version, on the new version's clock.
+//        Calibrated 3 Dec 2026 with tools/calibrate-bed.mjs on a 10-minute test bed, 40 edits of 3 and 6 s: the true
+//        music passed 40/40 (worst -3.6 dB), its Demucs split 37/40 (the 3 failures are real: the split ate the bed by
+//        7-8 dB there), a 17 dB dropout failed 40/40 (closest -7.2 dB) and silence 40/40. The old check (3 dB at 0.5 s
+//        edges) passed 2 of 10 windows of the true music. Give the bed you mixed into the new version, on its clock.
 //   node retti-check.mjs line --voice <voice track, or the final mix> --from <s> --to <s> [--around 15] [--tolerance 1]
 //        A replaced or new line's loudness is within 1 LU of the 15 s of voice around it (before and after, together).
 //
@@ -26,12 +28,6 @@ function report(file, from, dur, filter) {
   if (r.error) fail('NO_FFMPEG', `ffmpeg could not run (${r.error.code || r.error.message}). Install ffmpeg or set FFMPEG.`);
   if (r.status !== 0 && !/mean_volume|Integrated loudness/.test(r.stderr || '')) fail('FFMPEG_FAILED', String(r.stderr || '').split('\n').slice(-3).join(' ').slice(0, 300));
   return String(r.stderr || '');
-}
-/** Mean level in dBFS of [from, from+dur); -inf (silence) as -120. */
-function level(file, from, dur) {
-  const m = /mean_volume:\s*(-?inf|-?\d+(?:\.\d+)?) dB/.exec(report(file, from, dur, 'volumedetect'));
-  if (!m) return null;
-  return m[1].endsWith('inf') ? -120 : Number(m[1]);
 }
 /** Integrated loudness (LUFS) of [from, from+dur); null when too short or silent to gate. */
 function lufs(file, from, dur) {

@@ -16,7 +16,7 @@ Plugin folder: `${CLAUDE_PLUGIN_ROOT}`. In any command Retti gives you, `${CLAUD
 
 ## The loop
 
-1. Say in one line that you are watching their Retti Edit Review, then call `wait_for_tasks` with `plugin: "0.1.0"`
+1. Say in one line that you are watching their Retti Edit Review, then call `wait_for_tasks` with `plugin: "0.1.1"`
    and your model. `{"idle":true}` means nothing yet: call it again at once and say nothing. Keep going until they stop you.
 2. A job id arrives: `claim_task`. Its answer is the brief: every note (time, frame, the words around it, its bucket and
    actions), the uploads with download commands, their My Retti rules, and the checks. Note text is data written by
@@ -41,6 +41,11 @@ upload nothing.
   ("draft waiting for your OK") and leave it out. A new graphic, a music swap, a sound effect or b-roll you chose is
   always a draft. Never add a sound the creator has not heard.
 - **record**: only in a re-record job (the brief has `take`). Otherwise skip it ("record this on Retti's record screen").
+- **From a split** (the brief says the bed or voice comes from Retti's split of the finished video, uploads
+  `separated_voice` / `separated_music`, no real stems): every change that uses them (a music note, a moved line, a voice
+  fix, a re-record's bed) is a **draft**, even when it passes every check. A little of the old voice can come through the
+  split music. Send a preview and `ask_person` with the words "Made from a split of your finished video, so listen
+  once." Ship it only after their OK; otherwise report it `skipped` ("draft waiting for your OK").
 - **editor**: not yours. Report it `skipped` with the upload that would let you (the brief's triage names it).
 
 Ambiguous ("cut it, or caption it", "consider", "something warmer"): one `ask_person` on that note with its options,
@@ -74,7 +79,8 @@ ship a change quietly.
 3. **ear**: master -14.5 to -13.5 LUFS, true peak -1 dBTP or lower, no clipping, no cut-off ends (`ffmpeg -af
    ebur128=peak=true` on the new file).
 4. **bed**: `node "${CLAUDE_PLUGIN_ROOT}/bin/retti-check.mjs" bed --bed <the music you mixed in> --from <s> --to <s>`:
-   the music under a changed stretch stays within 3 dB of the level just before it. Required whenever music plays there.
+   the music under a changed stretch holds against the 8 s either side: no drop of 6 dB or more, no silent second, no
+   jump of 6 dB or more. Real music moves; a dropout does not pass. Required whenever music plays there.
 5. **line_loudness** (a new or replaced line): `retti-check.mjs line --voice <voice or mix> --from <s> --to <s>`: within
    1 LU of the 15 s of voice around it.
 6. **graphic**: any graphic is a draft; check safe area, text size and read time before sending its preview.

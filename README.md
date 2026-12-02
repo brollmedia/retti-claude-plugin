@@ -6,7 +6,7 @@ each change, and sends the next version back to the same review.
 
 - Your Claude plan pays for the edits. Retti's servers never edit your video.
 - Every change passes post-prod's checks (joins, flash-free holds, loudness) plus two of Retti's: the music bed stays
-  within 3 dB under a change, and a new line is within 1 LU of your voice around it.
+  under a change (no drop of 6 dB or more, no gap), and a new line is within 1 LU of your voice around it.
 
 ## Install
 

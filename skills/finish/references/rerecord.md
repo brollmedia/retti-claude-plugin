@@ -6,7 +6,9 @@ nobody can hear the join.
 
 1. Download the take, the version, and the voice/music stems (or Retti's split). Without either, and with music playing
    under the gap, the bed would drop under the new line (measured: about 17 dB): report the note `skipped` with "add your
-   stems or split the voice and music in Retti first", unless no music plays in the gap.
+   stems or split the voice and music in Retti first", unless no music plays in the gap. With Retti's split (no real
+   stems) the result is a draft: preview it and `ask_person` ("Made from a split of your finished video, so listen once.")
+   before it goes in the version.
 2. Room tone: if a `room_tone` upload exists, denoise the take with it (`afftdn` with a noise profile from the room tone).
 3. Loudness: match the take to the 15 s of the creator's voice around the gap (ebur128 on the voice stem, both sides),
    then EQ-match in 2 passes against the voice's band shape (compare 1/3-octave levels, correct with `equalizer` bands).
