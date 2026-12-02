@@ -1,0 +1,16 @@
+{
+  "repo": "cutroom",
+  "ref": "release-1201",
+  "commit": "0f603df7bc9f69509ba25797a70366a5075b2b9a",
+  "files": {
+    "server/footage-core.js": "177de7bd63e6ccc573857f0cdef498540f795ac9",
+    "server/footage-run.js": "f618ec4645b92a3df6fe11167406f77e0258b95a",
+    "server/footage-fx.js": "280c83a1ba7626b920a5664dfbcff7d4596d3495",
+    "server/harness.js": "f3239d52df05fdd9f09d9474b492544a49e74502",
+    "server/harness-check.js": "f98153777d398017f153e5d59d9a4be6678d37af",
+    "server/harness-sound.js": "58ff87533bd0ec943e767d31bfa8daeb1e3b6bf4",
+    "server/harness-mix.js": "e1208de28636f0348d3aabbead45b92432617e0c",
+    "server/harness-hf.js": "16863c17b8d10022479179c90343c975fbf993f1",
+    "integrations/claude-code-plugin/bin/cut-footage.mjs": "e17052c25c863e5d3ad3b85ea03e3d112dabaeac"
+  }
+}

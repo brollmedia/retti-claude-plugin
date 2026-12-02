@@ -1,0 +1,33 @@
+# Retti for Claude Code
+
+Your Retti Edit Review notes, finished by your own Claude. Retti sorts every note by who can finish it; the ones in
+"Your Claude does it" you send from the review, and this plugin's `/retti:finish` makes them on your computer, checks
+each change, and sends the next version back to the same review.
+
+- Your Claude plan pays for the edits. Retti's servers never edit your video.
+- Every change passes post-prod's checks (joins, flash-free holds, loudness) plus two of Retti's: the music bed stays
+  within 3 dB under a change, and a new line is within 1 LU of your voice around it.
+
+## Install
+
+```
+claude plugin marketplace add brollmedia/retti-claude-plugin
+claude plugin install retti@retti
+```
+
+Then connect: either put your Retti key (Settings, API & MCP on retti.ai, an `rti_live_...` key) in `~/.claude/retti.key`,
+or run `/mcp` in Claude Code and sign in to Retti. Point it at another server with `RETTI_MCP_URL` (for example a staging
+backend). Then run `/retti:finish`.
+
+Needs ffmpeg and Node 20+ on the computer, and auto-edit on your Retti account (part of Retti Personal).
+
+## What is inside
+
+- `skills/finish/` the `/retti:finish` loop and its references (editing, re-records).
+- `bin/cut-footage.mjs` and `bin/footage/` post-prod's cut engine and checks, VENDORED: never edit them here. The one
+  source of truth is cutroom's `server/` files; `node tools/build-engine.mjs` copies them (CUTROOM_REF, default
+  release-1201) and `node tools/build-engine.mjs --check` fails when the copies differ. `bin/footage/SOURCE.json` names
+  the commit and blobs.
+- `bin/retti-check.mjs` Retti's two extra checks (bed continuity, replaced-line loudness).
+- `bin/retti-upload.mjs` the resumable multipart uploader for the new version and previews.
+- `bin/retti-headers.sh` the MCP connection header from `~/.claude/retti.key`.

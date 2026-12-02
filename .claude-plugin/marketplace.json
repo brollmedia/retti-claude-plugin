@@ -1,0 +1,20 @@
+{
+  "name": "retti",
+  "owner": {
+    "name": "Retti",
+    "email": "contact@retti.ai",
+    "url": "https://retti.ai"
+  },
+  "metadata": {
+    "description": "Retti for Claude Code: your Edit Review notes, finished by your own Claude."
+  },
+  "plugins": [
+    {
+      "name": "retti",
+      "source": "./",
+      "description": "Run /retti:finish and your Claude makes the Edit Review notes you send it, checks each change and uploads the next version.",
+      "category": "media",
+      "tags": ["video", "youtube", "edit-review", "editing", "mcp"]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "retti": {
+      "type": "http",
+      "url": "${RETTI_MCP_URL:-https://api.retti.ai/mcp}",
+      "headersHelper": "sh \"${CLAUDE_PLUGIN_ROOT}/bin/retti-headers.sh\""
+    }
+  }
+}
