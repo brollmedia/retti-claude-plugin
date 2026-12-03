@@ -67,6 +67,14 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/finish/references/editing.md` before the firs
   upload shot by shot; failed shots are lifted, never redrawn), then `edit` / `render` / `write` (hold a shot, swap a clip,
   move a section, title words), splice the stretch, and upload the creator's timeline file with the changes for their
   editor. With a code project (Remotion, HyperFrames), change the source and render.
+- When the project files stop a picture note, report it `skipped` with `problem`, so the room shows the creator the
+  fix and its "How to do this" guide (audio and subtitle notes from the stems still go ahead):
+  - `read` fails (NO_SEQUENCE, or the upload isn't a timeline export, such as a .prproj or an After Effects project):
+    `problem: { code: "project_unreadable" }`.
+  - `read` lists `missing` clips: the notes on shots that use them get
+    `problem: { code: "missing_media", files: [the missing clip file names] }`. Every other note goes ahead.
+  - `check` matches under 60% of shots (`matched_pct`): shot changes would be guesswork, so those notes get
+    `problem: { code: "project_mismatch", matched_pct }` (usually an XML from an older cut, or effects we don't rebuild).
 - A re-record job: `${CLAUDE_PLUGIN_ROOT}/skills/finish/references/rerecord.md`.
 
 ## The bar: a note is done only when every check passes
