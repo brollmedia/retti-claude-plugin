@@ -22,9 +22,23 @@ the gap the plan suggests, never `--force` past a MID_SENTENCE problem.
    Several notes: splice them one after another into the same output, later stretches first so earlier times do not move.
 4. Run the checks in SKILL.md on the spliced file.
 
+## Zooms, punch-ins and a bigger facecam
+- A zoom (`effect`, type `zoom`, `area` [x, y, w, h]) scales the whole picture around the area, up to 4x, and never
+  shows past the frame edge. So an area in the middle ends up centred and large; an area in a corner stays in that corner.
+- "Make the facecam big", "face fills the screen", "enlarge the webcam": do not zoom the whole frame onto a corner
+  webcam. Make a facecam cutaway instead: find the webcam box on a frame (look at it), crop it from the section and fill
+  the frame with it, then lay it over the stretch as a full `graphic` with a short fade (0.2 to 0.3 s):
+
+      ffmpeg -i section.mp4 -vf "crop=<w>:<h>:<x>:<y>,scale=<W>:<H>:force_original_aspect_ratio=increase,crop=<W>:<H>" -an cam.mp4
+
+  A round webcam: crop the square inside the circle, so the face fills the frame and no ring or screen shows at its edge.
+  The webcam's own pixels are few, so a 3x or 4x fill looks soft: say so on the draft's question.
+- "Half-way" or "punch in a little": a zoom of 1.5x to 2x on the area, centred on the face where the frame allows.
+- Always check the framing (SKILL.md): a frame at the fullest point, the named thing near the middle, as big as asked.
+
 ## Music and voice (stems): `retti-project.mjs mix`
 Without stems or Retti's split, a note that changes the music under speech is not yours (it is in the editor bucket).
-With them, write a plan and run it; it rebuilds the whole soundtrack from the stems, matches the version's loudness and
+With them, write a plan and run it; it rebuilds the whole soundtrack from the stems, matches the version's loudness (never a new target) and
 lays it under the untouched picture:
 
     node "${CLAUDE_PLUGIN_ROOT}/bin/retti-project.mjs" mix --plan plan.json --video v1.mp4 --words v1.words.json --out v2.mp4

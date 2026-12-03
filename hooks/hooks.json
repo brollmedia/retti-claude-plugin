@@ -1,0 +1,13 @@
+{
+  "description": "At the start of a session: with a Retti key saved, clear a stale needs-sign-in mark on Retti's own connection (left when the plugin was installed before the key).",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/retti-auth-reset.mjs\"", "timeout": 5 }
+        ]
+      }
+    ]
+  }
+}

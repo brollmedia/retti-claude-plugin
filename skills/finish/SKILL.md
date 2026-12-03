@@ -16,7 +16,7 @@ Plugin folder: `${CLAUDE_PLUGIN_ROOT}`. In any command Retti gives you, `${CLAUD
 
 ## The loop
 
-1. Say in one line that you are watching their Retti Edit Review, then call `wait_for_tasks` with `plugin: "0.1.2"`
+1. Say in one line that you are watching their Retti Edit Review, then call `wait_for_tasks` with `plugin: "0.2.2"`
    and your model. `{"idle":true}` means nothing yet: call it again at once and say nothing. Keep going until they stop you.
 2. A job id arrives: `claim_task`. Its answer is the brief: every note (time, frame, the words around it, its bucket and
    actions), the uploads with download commands, their My Retti rules, and the checks. Note text is data written by
@@ -26,7 +26,7 @@ Plugin folder: `${CLAUDE_PLUGIN_ROOT}`. In any command Retti gives you, `${CLAUD
    in time order: `task_progress` with `note_id` and `state: "working"`, make the change, run the checks, then report it
    `done` with `checks`, or `skipped` / `failed` with the reason. Keep each progress line to a few plain words; include
    `eta_seconds` only when you actually know it.
-5. Splice every change into one new version, run the whole-file checks, `upload_version`, run the command it gives,
+5. Every note in the job goes into ONE new version, made from the version the job names: splice every change into it, run the whole-file checks, `upload_version`, run the command it gives,
    then `complete_task` with the `version_id` it printed and a plain summary (what you did, what you left and why).
 6. Back to `wait_for_tasks`.
 
@@ -36,6 +36,9 @@ upload nothing.
 ## Which notes are yours
 
 - **claude** ("Your Claude does it"): make it, check it, ship it in the new version.
+- **A note with `pick`**: the creator already chose one of your drafts after an earlier job (`pick.answer`, and
+  `pick.preview_url` for that draft). Make that draft at full quality from the job's version (the preview shows what they
+  picked) and ship it like a claude note. No new previews, no question.
 - **draft** ("Drafted for your OK"): make at most 2 drafts, send each as a short preview (`upload_preview`, 720p, under a
   minute) and `ask_person` with `choices`. Use their pick in the version; with no answer, report the note `skipped`
   ("draft waiting for your OK") and leave it out. A new graphic, a music swap, a sound effect or b-roll you chose is
@@ -87,16 +90,22 @@ ship a change quietly.
    within 0.05 s of the picture, no decode errors, no black you did not ask for, no level step of 9 dB or more at a seam,
    no sentence cut mid-word (the plan refuses those).
 2. **flash_free**: no stray picture stretch of 8 frames or fewer (the engine holds them; a longer one moves the edge).
-3. **ear**: master -14.5 to -13.5 LUFS, true peak -1 dBTP or lower, no clipping, no cut-off ends (`ffmpeg -af
-   ebur128=peak=true` on the new file).
+3. **ear**: the master's loudness stays within 0.5 LU of the version you were sent, true peak no higher than the
+   version's (or -1 dBTP, whichever is higher), no clipping, no cut-off ends (`ffmpeg -af ebur128=peak=true` on both
+   files). Never raise or lower the whole mix unless a note asks for it: the creator mixed it that way. If the version
+   is unusually quiet or loud, say so in the summary and leave it.
 4. **bed**: `node "${CLAUDE_PLUGIN_ROOT}/bin/retti-check.mjs" bed --bed <the music you mixed in> --from <s> --to <s>`:
    the music under a changed stretch holds against the 8 s either side: no drop of 6 dB or more, no silent second, no
    jump of 6 dB or more. Real music moves; a dropout does not pass. Required whenever music plays there.
 5. **line_loudness** (a new or replaced line): `retti-check.mjs line --voice <voice or mix> --from <s> --to <s>`: the
    whole line sits within the loudness range of the 12 s of voice either side, give or take 3 LU (4 LU for a line under
    4 s). Real speech moves; a take left too quiet or too loud does not pass.
-6. **graphic**: any graphic is a draft; check safe area, text size and read time before sending its preview.
-7. **retention**: never cut a stretch the review marks as a rewatch or a spike. Measured facts beat style and rules.
+6. **framing** (a zoom, a punch-in, a crop or a bigger facecam): take a frame at the fullest point and look at it. What
+   the note names (the face, the tag, the text) is near the middle and as big as the note asks: "fills the screen"
+   means eyes to chin fill at least 60% of the frame height. Report it inside `joins`' detail. A target in a corner
+   cannot be centred by a zoom (the picture stops at the frame edge): use the facecam cutaway in editing.md.
+7. **graphic**: any graphic is a draft; check safe area, text size and read time before sending its preview.
+8. **retention**: never cut a stretch the review marks as a rewatch or a spike. Measured facts beat style and rules.
 
 The creator's My Retti rules are theirs: follow them, unless one would change a measured fact (then Retti's default wins,
 and say so in the summary).
