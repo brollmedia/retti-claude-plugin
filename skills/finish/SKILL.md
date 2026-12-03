@@ -61,9 +61,12 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/finish/references/editing.md` before the firs
   engine, `node "${CLAUDE_PLUGIN_ROOT}/bin/cut-footage.mjs"` (`plan`, `render`, `effect`, `splice`, `check`), on the
   changed stretch only (`get_section`), then `splice --base --from --to --section --out` into the whole version.
 - Music and voice notes need the bed and the voice apart: the stems from the uploads (or Retti's split, kinds
-  `separated_voice` / `separated_music`). Mix the changed stretch from them and splice it in.
-- With a project export (XML/FCPXML) and its media, edit the project's own clips (handles, overlays, relinks) and render
-  the stretch from them. With a code project (Remotion, HyperFrames), change the source and render.
+  `separated_voice` / `separated_music`). `node "${CLAUDE_PLUGIN_ROOT}/bin/retti-project.mjs" mix` rebuilds the soundtrack
+  from them (song swap, music level and ducking, voice cuts with room tone, clean-up, new lines, effects).
+- With a project export (XML/FCPXML) and its media: `retti-project.mjs read`, then `check` (the rebuild must match the
+  upload shot by shot; failed shots are lifted, never redrawn), then `edit` / `render` / `write` (hold a shot, swap a clip,
+  move a section, title words), splice the stretch, and upload the creator's timeline file with the changes for their
+  editor. With a code project (Remotion, HyperFrames), change the source and render.
 - A re-record job: `${CLAUDE_PLUGIN_ROOT}/skills/finish/references/rerecord.md`.
 
 ## The bar: a note is done only when every check passes

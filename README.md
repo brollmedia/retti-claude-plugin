@@ -29,5 +29,9 @@ Needs ffmpeg and Node 20+ on the computer, and auto-edit on your Retti account (
   release-1201) and `node tools/build-engine.mjs --check` fails when the copies differ. `bin/footage/SOURCE.json` names
   the commit and blobs.
 - `bin/retti-check.mjs` Retti's two extra checks (bed continuity, replaced-line loudness).
+- `bin/retti-project.mjs` and `bin/project/` fixes from the creator's project files: audio fixes on stems (`mix`), and
+  reading a Premiere/Resolve XML or Final Cut FCPXML, checking the rebuild matches the upload shot by shot, holding shots,
+  swapping clips, moving sections, changing title words, rendering a stretch from the clips and writing the creator's
+  timeline back with the changes. Tests: `node --test test/project.test.mjs` (makes its own tiny clips, plays no sound).
 - `bin/retti-upload.mjs` the resumable multipart uploader for the new version and previews.
 - `bin/retti-headers.sh` the MCP connection header from `~/.claude/retti.key`.
