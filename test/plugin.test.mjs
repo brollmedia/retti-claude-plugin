@@ -48,3 +48,13 @@ test('without a key, or with no mark, it changes nothing and says nothing', () =
   fs.writeFileSync(path.join(e, 'retti.key'), 'rti_live_x');
   assert.equal(reset(e).status, 0);
 });
+
+test('the write and improve skills name only tools Retti serves, and never claim the check passed', () => {
+  const w = fs.readFileSync(path.join(ROOT, 'skills', 'write', 'SKILL.md'), 'utf8');
+  const i = fs.readFileSync(path.join(ROOT, 'skills', 'improve', 'SKILL.md'), 'utf8');
+  assert.match(w, /^name: write$/m);
+  assert.match(w, /mcp__plugin_retti_retti__quality_check/);
+  assert.match(i, /^name: improve$/m);
+  assert.match(i, /mcp__plugin_retti_retti__auto_improve/);
+  assert.doesNotMatch(w + i, /measured_effects/);
+});

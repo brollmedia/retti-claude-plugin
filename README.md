@@ -1,5 +1,14 @@
 # Retti for Claude Code
 
+Three skills, all on your own Claude plan:
+
+- `/retti:write` write a long-form script with your Claude, researching as deep as you like, and check it with Retti's
+  quality check until it says ready to film. The check runs on Retti's side and answers with a verdict and fixes for
+  your draft, with no credits (up to 20 checks a day). With Retti Personal it checks your own rules too.
+- `/retti:improve` Retti Personal's automatic improvement: switch it on or off per channel, choose how often it runs
+  (after every upload, every N uploads or every N days), or run it now.
+- `/retti:finish` your Edit Review notes, finished on your computer (below).
+
 Your Retti Edit Review notes, finished by your own Claude. Retti sorts every note by who can finish it; the ones in
 "Your Claude does it" you send from the review, and this plugin's `/retti:finish` makes them on your computer, checks
 each change, and sends the next version back to the same review.
@@ -17,12 +26,15 @@ claude plugin install retti@retti
 
 Then connect: either put your Retti key (Settings, API & MCP on retti.ai, an `rti_live_...` key) in `~/.claude/retti.key`,
 or run `/mcp` in Claude Code and sign in to Retti. Point it at another server with `RETTI_MCP_URL` (for example a staging
-backend). Then run `/retti:finish`.
+backend). Then run `/retti:write`, `/retti:improve` or `/retti:finish`.
 
-Needs ffmpeg and Node 20+ on the computer, and auto-edit on your Retti account (part of Retti Personal).
+`/retti:write` needs a paid Retti plan. `/retti:improve` needs Retti Personal. `/retti:finish` needs ffmpeg and Node 20+
+on the computer, and auto-edit on your Retti account (part of Retti Personal).
 
 ## What is inside
 
+- `skills/write/` the `/retti:write` script loop (draft, `quality_check`, fix, check again).
+- `skills/improve/` the `/retti:improve` auto-improve settings.
 - `skills/finish/` the `/retti:finish` loop and its references (editing, re-records).
 - `bin/cut-footage.mjs` and `bin/footage/` post-prod's cut engine and checks, VENDORED: never edit them here. The one
   source of truth is cutroom's `server/` files; `node tools/build-engine.mjs` copies them (CUTROOM_REF, default

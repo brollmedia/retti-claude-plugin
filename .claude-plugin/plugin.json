@@ -1,7 +1,7 @@
 {
   "name": "retti",
-  "version": "0.2.2",
-  "description": "Finish your Retti Edit Review notes with your own Claude: it takes the notes you send, edits the video on your computer to the same bar post-prod uses, checks every change, and sends the new version back to the review.",
+  "version": "0.3.0",
+  "description": "Retti in your own Claude: write scripts with Retti's quality check (/retti:write), set up Retti Personal's auto-improve (/retti:improve), and finish your Edit Review notes on your computer (/retti:finish).",
   "author": {
     "name": "Retti",
     "email": "contact@retti.ai",

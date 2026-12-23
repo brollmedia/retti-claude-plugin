@@ -6,15 +6,15 @@
     "url": "https://retti.ai"
   },
   "metadata": {
-    "description": "Retti for Claude Code: your Edit Review notes, finished by your own Claude."
+    "description": "Retti for Claude Code: scripts checked, rules tuned and Edit Review notes finished by your own Claude."
   },
   "plugins": [
     {
       "name": "retti",
       "source": "./",
-      "description": "Run /retti:finish and your Claude makes the Edit Review notes you send it, checks each change and uploads the next version.",
+      "description": "Write scripts with Retti's quality check, tune your rules with auto-improve, and have your Claude finish your Edit Review notes.",
       "category": "media",
-      "tags": ["video", "youtube", "edit-review", "editing", "mcp"]
+      "tags": ["video", "youtube", "script", "retention", "edit-review", "editing", "mcp"]
     }
   ]
 }
