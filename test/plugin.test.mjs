@@ -53,8 +53,8 @@ test('the write and improve skills name only tools Retti serves, and never claim
   const w = fs.readFileSync(path.join(ROOT, 'skills', 'write', 'SKILL.md'), 'utf8');
   const i = fs.readFileSync(path.join(ROOT, 'skills', 'improve', 'SKILL.md'), 'utf8');
   assert.match(w, /^name: write$/m);
-  assert.match(w, /mcp__plugin_retti_retti__quality_check/);
+  for (const tool of ['quality_check', 'hook_check', 'outline_check']) assert.match(w, new RegExp(`allowed-tools:.*mcp__plugin_retti_retti__${tool}`));
   assert.match(i, /^name: improve$/m);
-  assert.match(i, /mcp__plugin_retti_retti__auto_improve/);
+  for (const tool of ['auto_improve', 'retention_progress']) assert.match(i, new RegExp(`allowed-tools:.*mcp__plugin_retti_retti__${tool}`));
   assert.doesNotMatch(w + i, /measured_effects/);
 });

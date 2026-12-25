@@ -2,11 +2,13 @@
 
 Three skills, all on your own Claude plan:
 
-- `/retti:write` write a long-form script with your Claude, researching as deep as you like, and check it with Retti's
-  quality check until it says ready to film. The check runs on Retti's side and answers with a verdict and fixes for
-  your draft, with no credits (up to 20 checks a day). With Retti Personal it checks your own rules too.
-- `/retti:improve` Retti Personal's automatic improvement: switch it on or off per channel, choose how often it runs
-  (after every upload, every N uploads or every N days), or run it now.
+- `/retti:write` write a long-form video with your Claude, researching as deep as you like, checked by Retti at every
+  stage: the outline (`outline_check`), 1 to 5 openings at once (`hook_check`, it names the strongest) and the script
+  (`quality_check`), until each says ready. The checks run on Retti's side and answer with a verdict and fixes, with no
+  credits (up to 20 of each a day). With Retti Personal they check your own rules too.
+- `/retti:improve` Retti Personal's improvement loop: whether your newest uploads hold more viewers than the ones
+  before (`retention_progress`), and the automatic improvement that keeps your rules tuned (on or off per channel,
+  after every upload, every N uploads or every N days, or now).
 - `/retti:finish` your Edit Review notes, finished on your computer (below).
 
 Your Retti Edit Review notes, finished by your own Claude. Retti sorts every note by who can finish it; the ones in
@@ -33,8 +35,9 @@ on the computer, and auto-edit on your Retti account (part of Retti Personal).
 
 ## What is inside
 
-- `skills/write/` the `/retti:write` script loop (draft, `quality_check`, fix, check again).
-- `skills/improve/` the `/retti:improve` auto-improve settings.
+- `skills/write/` the `/retti:write` loop (research, outline and `outline_check`, openings and `hook_check`, draft and
+  `quality_check`, fix, check again).
+- `skills/improve/` the `/retti:improve` loop (`retention_progress`, then `auto_improve`).
 - `skills/finish/` the `/retti:finish` loop and its references (editing, re-records).
 - `bin/cut-footage.mjs` and `bin/footage/` post-prod's cut engine and checks, VENDORED: never edit them here. The one
   source of truth is cutroom's `server/` files; `node tools/build-engine.mjs` copies them (CUTROOM_REF, default

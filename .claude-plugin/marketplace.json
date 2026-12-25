@@ -12,7 +12,7 @@
     {
       "name": "retti",
       "source": "./",
-      "description": "Write scripts with Retti's quality check, tune your rules with auto-improve, and have your Claude finish your Edit Review notes.",
+      "description": "Write videos with Retti's outline, hook and script checks, track whether your retention is improving, and have your Claude finish your Edit Review notes.",
       "category": "media",
       "tags": ["video", "youtube", "script", "retention", "edit-review", "editing", "mcp"]
     }
