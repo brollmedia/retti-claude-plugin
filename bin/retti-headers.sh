@@ -8,7 +8,7 @@ k="${RETTI_KEY:-}"
 f="${RETTI_CONFIG_DIR:-$HOME/.claude}/retti.key"
 if [ -z "$k" ] && [ -f "$f" ]; then k=$(tr -d ' \r\n\t' < "$f"); fi
 case "$k" in
-  *[!A-Za-z0-9_]*) k="" ;;
+  *[!A-Za-z0-9_-]*) k="" ;;
 esac
 root="${CLAUDE_PLUGIN_ROOT:-$(dirname "$0")/..}"
 v=$(sed -n 's/.*"version"[^"]*"\([0-9][0-9.]*\)".*/\1/p' "$root/.claude-plugin/plugin.json" 2>/dev/null | head -n 1)

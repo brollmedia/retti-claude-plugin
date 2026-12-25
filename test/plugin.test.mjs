@@ -58,3 +58,15 @@ test('the write and improve skills name only tools Retti serves, and never claim
   for (const tool of ['auto_improve', 'retention_progress']) assert.match(i, new RegExp(`allowed-tools:.*mcp__plugin_retti_retti__${tool}`));
   assert.doesNotMatch(w + i, /measured_effects/);
 });
+
+test('the connection header sends a key with a dash in it (keys are base64url; about half have one)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'retti-key-'));
+  const run = (key) => {
+    fs.writeFileSync(path.join(dir, 'retti.key'), key + '\n');
+    const r = spawnSync('sh', [path.join(ROOT, 'bin', 'retti-headers.sh')], { env: { ...process.env, RETTI_KEY: '', RETTI_CONFIG_DIR: dir, CLAUDE_PLUGIN_ROOT: ROOT }, encoding: 'utf8' });
+    return JSON.parse(r.stdout);
+  };
+  assert.equal(run('rti_live_ab-cd_EF123456789012345678901234567890').Authorization, 'Bearer rti_live_ab-cd_EF123456789012345678901234567890');
+  assert.equal(run('rti_live_abc"; echo x').Authorization, undefined);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

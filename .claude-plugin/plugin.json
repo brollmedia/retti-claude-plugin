@@ -1,6 +1,6 @@
 {
   "name": "retti",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Retti in your own Claude: write videos with Retti's outline, hook and script checks (/retti:write), see whether your retention is improving and tune your rules (/retti:improve, Retti Personal), and finish your Edit Review notes on your computer (/retti:finish).",
   "author": {
     "name": "Retti",
